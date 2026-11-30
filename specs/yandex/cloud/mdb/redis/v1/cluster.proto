@@ -1,0 +1,497 @@
+syntax = "proto3";
+
+package yandex.cloud.mdb.redis.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
+import "google/type/timeofday.proto";
+import "yandex/cloud/mdb/redis/v1/config/redis.proto";
+import "yandex/cloud/mdb/redis/v1/config/redis5_0.proto";
+import "yandex/cloud/mdb/redis/v1/config/redis6_0.proto";
+import "yandex/cloud/mdb/redis/v1/config/redis6_2.proto";
+import "yandex/cloud/mdb/redis/v1/config/redis7_0.proto";
+import "yandex/cloud/mdb/redis/v1/maintenance.proto";
+import "yandex/cloud/mdb/v1/maintenance.proto";
+import "yandex/cloud/validation.proto";
+
+option go_package = "github.com/yandex-cloud/go-genproto/yandex/cloud/mdb/redis/v1;redis";
+option java_package = "yandex.cloud.api.mdb.redis.v1";
+
+// Description of a Valkey cluster. For more information, see
+// the Managed Service for Valkey [documentation](/docs/managed-redis/concepts/).
+message Cluster {
+  // Deployment environment.
+  enum Environment {
+    ENVIRONMENT_UNSPECIFIED = 0;
+
+    // Stable environment with a conservative update policy:
+    // only hotfixes are applied during regular maintenance.
+    PRODUCTION = 1;
+
+    // Environment with more aggressive update policy: new versions
+    // are rolled out irrespective of backward compatibility.
+    PRESTABLE = 2;
+  }
+
+  enum Health {
+
+    // Cluster is in unknown state (we have no data)
+    HEALTH_UNKNOWN = 0;
+
+    // Cluster is alive and well (all hosts are alive)
+    ALIVE = 1;
+
+    // Cluster is inoperable (it cannot perform any of its essential functions)
+    DEAD = 2;
+
+    // Cluster is partially alive (it can perform some of its essential functions)
+    DEGRADED = 3;
+  }
+
+  enum Status {
+
+    // Cluster status is unknown.
+    STATUS_UNKNOWN = 0;
+
+    // Cluster is being created
+    CREATING = 1;
+
+    // Cluster is running
+    RUNNING = 2;
+
+    // Cluster failed
+    ERROR = 3;
+
+    // Cluster is being updated.
+    UPDATING = 4;
+
+    // Cluster is stopping.
+    STOPPING = 5;
+
+    // Cluster stopped.
+    STOPPED = 6;
+
+    // Cluster is starting.
+    STARTING = 7;
+  }
+
+  enum PersistenceMode {
+
+    // Persistence is enabled on every host of the cluster: the append-only file
+    // (AOF) is written on masters and replicas alike.
+    ON = 0;
+
+    // Persistence is disabled: neither the append-only file (AOF) nor RDB
+    // snapshots are written, all data is kept in memory only.
+    OFF = 1;
+
+    // The append-only file (AOF) is written on replicas only, masters do not
+    // persist data to disk.
+    ON_REPLICAS = 2;
+  }
+
+  // ID of the Valkey cluster.
+  // This ID is assigned by MDB at creation time.
+  string id = 1;
+
+  // ID of the folder that the Valkey cluster belongs to.
+  string folder_id = 2;
+
+  // Creation timestamp in [RFC3339](https://www.ietf.org/rfc/rfc3339.txt) text format.
+  google.protobuf.Timestamp created_at = 3;
+
+  // Name of the Valkey cluster.
+  // The name is unique within the folder. 1-63 characters long.
+  string name = 4;
+
+  // Description of the Valkey cluster. 0-256 characters long.
+  string description = 5;
+
+  // Custom labels for the Valkey cluster as `key:value` pairs.
+  // Maximum 64 per cluster.
+  map<string, string> labels = 6;
+
+  // Deployment environment of the Valkey cluster.
+  Environment environment = 7;
+
+  // Description of monitoring systems relevant to the Valkey cluster.
+  repeated Monitoring monitoring = 8;
+
+  // Configuration of the Valkey cluster.
+  ClusterConfig config = 9;
+
+  // ID of the network that the cluster belongs to.
+  string network_id = 10;
+
+  // Aggregated cluster health.
+  Health health = 11;
+
+  // Cluster status.
+  Status status = 12;
+
+  // Valkey cluster mode on/off.
+  bool sharded = 13;
+
+  // Maintenance window for the cluster.
+  MaintenanceWindow maintenance_window = 14 [deprecated = true];
+
+  // Planned maintenance operation to be started for the cluster within the nearest [maintenance_window].
+  MaintenanceOperation planned_operation = 15;
+
+  // User security groups
+  repeated string security_group_ids = 16;
+
+  // TLS port and functionality on\off
+  bool tls_enabled = 17;
+
+  // Deletion Protection inhibits deletion of the cluster
+  bool deletion_protection = 18;
+
+  // Persistence mode
+  PersistenceMode persistence_mode = 19;
+
+  // Enable FQDN instead of ip
+  bool announce_hostnames = 20;
+
+  // Allows to use ACL users to auth in sentinel
+  bool auth_sentinel = 21;
+
+  // ID of the key to encrypt cluster disks.
+  google.protobuf.StringValue disk_encryption_key_id = 22;
+
+  // Indicates whether the cluster topology is highly available as defined by the Yandex Cloud SLA for managed databases.
+  bool is_ha = 23;
+
+  // Maintenance windows.
+  yandex.cloud.mdb.v1.MaintenanceWindows maintenance_windows = 24;
+}
+
+// Monitoring system.
+message Monitoring {
+  // Name of the monitoring system.
+  string name = 1;
+
+  // Description of the monitoring system.
+  string description = 2;
+
+  // Link to the monitoring system charts for the Valkey cluster.
+  string link = 3;
+}
+
+message ClusterConfig {
+  reserved 11 to 12;
+
+  // Version of Valkey server software.
+  string version = 1;
+  // Configuration for Valkey servers in the cluster.
+  oneof redis_config {
+    // Configuration of a Valkey 5.0 server.
+    config.RedisConfigSet5_0 redis_config_5_0 = 2 [
+      deprecated = true,
+      json_name = "redisConfig_5_0"
+    ];
+
+    // Configuration of a Valkey 6.0 server.
+    config.RedisConfigSet6_0 redis_config_6_0 = 6 [
+      deprecated = true,
+      json_name = "redisConfig_6_0"
+    ];
+
+    // Configuration of a Valkey 6.2 server.
+    config.RedisConfigSet6_2 redis_config_6_2 = 7 [
+      deprecated = true,
+      json_name = "redisConfig_6_2"
+    ];
+
+    // Configuration of a Valkey 7.0 server.
+    config.RedisConfigSet7_0 redis_config_7_0 = 8 [
+      deprecated = true,
+      json_name = "redisConfig_7_0"
+    ];
+  }
+
+  // Resources allocated to Valkey hosts.
+  Resources resources = 3;
+
+  // Time to start the daily backup, in the UTC timezone.
+  google.type.TimeOfDay backup_window_start = 4;
+
+  // Access policy to DB
+  Access access = 5;
+
+  // Unified configuration of a Valkey cluster. Use this field for all currently
+  // available versions.
+  config.RedisConfigSet redis = 9 [json_name = "redis"];
+
+  // Disk size autoscaling settings
+  DiskSizeAutoscaling disk_size_autoscaling = 10;
+
+  // Retain period of automatically created backup in days
+  google.protobuf.Int64Value backup_retain_period_days = 13;
+
+  // Valkey modules settings
+  ValkeyModules modules = 14;
+
+  // Full version of the server software, including the minor version.
+  string full_version = 15;
+
+  // Enables tiered storage (disk + NVMe hot tier). Requires the tiered storage
+  // edition: when the flag is set on creation, the cluster version is switched
+  // to that edition.
+  google.protobuf.BoolValue tiered_storage_enabled = 16;
+
+  // Shard autoscaling settings. When enabled, the cluster can automatically
+  // add or delete shards based on resource utilization metrics.
+  ShardAutoscalingSettings shard_autoscaling_settings = 17;
+
+  // Monium logs shipping settings
+  MoniumLogs monium_logs = 18;
+}
+
+message Shard {
+  // Name of the Valkey shard. The shard name is assigned by user at creation time, and cannot be changed.
+  // 1-63 characters long.
+  string name = 1;
+
+  // ID of the Valkey cluster the shard belongs to. The ID is assigned by MDB at creation time.
+  string cluster_id = 2;
+
+  // Indicates whether the shard topology is highly available as defined by the Yandex Cloud SLA for managed databases.
+  bool is_ha = 3;
+}
+
+message Host {
+  enum Role {
+
+    // Role of the host in the cluster is unknown. Default value.
+    ROLE_UNKNOWN = 0;
+
+    // Host is the master Valkey server in the cluster.
+    MASTER = 1;
+
+    // Host is a replica (standby) Valkey server in the cluster.
+    REPLICA = 2;
+  }
+
+  enum Health {
+
+    // Health of the host is unknown. Default value.
+    HEALTH_UNKNOWN = 0;
+
+    // The host is performing all its functions normally.
+    ALIVE = 1;
+
+    // The host is inoperable, and cannot perform any of its essential functions.
+    DEAD = 2;
+
+    // The host is degraded, and can perform only some of its essential functions.
+    DEGRADED = 3;
+  }
+
+  // Name of the Valkey host. The host name is assigned by MDB at creation time, and cannot be changed.
+  // 1-63 characters long.
+  // The name is unique across all MDB hosts that exist on the platform, as it defines the FQDN of the host.
+  string name = 1;
+
+  // ID of the Valkey cluster. The ID is assigned by MDB at creation time.
+  string cluster_id = 2;
+
+  // ID of the availability zone where the Valkey host resides.
+  string zone_id = 3;
+
+  // ID of the subnet that the host belongs to.
+  string subnet_id = 4;
+
+  // Resources allocated to the Valkey host.
+  Resources resources = 5;
+
+  // Role of the host in the cluster. If the field has default value, it is not returned in the response.
+  Role role = 6;
+
+  // Aggregated health of the host. If the field has default value, it is not returned in the response.
+  Health health = 7;
+
+  // Services provided by the host.
+  repeated Service services = 8;
+
+  // Name of the shard that the host belongs to.
+  string shard_name = 9;
+
+  // Priority of the host as a candidate for promotion to master: the higher the value,
+  // the more preferred the host is. A host with priority 0 is promoted only if there are
+  // no other suitable candidates. The priority is ignored if the host requires a full
+  // resynchronization: in that case the host with the smallest replication lag is promoted.
+  // Works only for non-sharded clusters. Default value is 100.
+  google.protobuf.Int64Value replica_priority = 10;
+
+  // Flag showing public IP assignment status to this host.
+  bool assign_public_ip = 11;
+}
+
+message Service {
+  enum Type {
+    // Service type of the host is unspecified. Default value.
+    TYPE_UNSPECIFIED = 0;
+
+    // The host is a Valkey server.
+    REDIS = 1;
+
+    // The host provides a Sentinel-only service (a quorum node).
+    ARBITER = 2;
+
+    // The host is a Valkey Cluster node.
+    REDIS_CLUSTER = 3;
+  }
+
+  enum Health {
+
+    // Health of the server is unknown. Default value.
+    HEALTH_UNKNOWN = 0;
+
+    // The server is working normally.
+    ALIVE = 1;
+
+    // The server is dead or unresponsive.
+    DEAD = 2;
+  }
+
+  // Type of the service provided by the host. If the field has default value, it is not returned in the response.
+  Type type = 1;
+
+  // Aggregated health of the service. If the field has default value, it is not returned in the response.
+  Health health = 2;
+}
+
+message Resources {
+  // ID of the preset for computational resources available to a host (CPU, memory etc.).
+  // To get the list of available presets, use a [ResourcePresetService.List] request;
+  // presets are also listed in the [documentation](/docs/managed-redis/concepts/instance-types).
+  string resource_preset_id = 1;
+
+  // Volume of the storage available to a host, in bytes.
+  int64 disk_size = 2;
+
+  // Type of the storage environment for the host.
+  // Possible values:
+  // * network-ssd - network SSD drive,
+  // * local-ssd - local SSD storage.
+  string disk_type_id = 3;
+}
+
+message Access {
+  // Allow access for DataLens
+  bool data_lens = 1;
+
+  // Allow access for Web SQL.
+  bool web_sql = 2;
+}
+
+message DiskSizeAutoscaling {
+  // Amount of used storage for automatic disk scaling in the maintenance window, 0 means disabled, in percent.
+  google.protobuf.Int64Value planned_usage_threshold = 1 [
+    (required) = false,
+    (value) = "0-100"
+  ];
+
+  // Amount of used storage for immediately  automatic disk scaling, 0 means disabled, in percent.
+  google.protobuf.Int64Value emergency_usage_threshold = 2 [
+    (required) = false,
+    (value) = "0-100"
+  ];
+
+  // Limit on how large the storage for database instances can automatically grow, in bytes.
+  google.protobuf.Int64Value disk_size_limit = 3;
+}
+
+// Settings of the modules that extend the server with additional data types
+// and commands.
+message ValkeyModules {
+  // valkey-search module settings: vector and full-text search.
+  ValkeySearch valkey_search = 1;
+
+  // valkey-json module settings: the JSON data type and commands.
+  ValkeyJson valkey_json = 2;
+
+  // valkey-bloom module settings: probabilistic data structures.
+  ValkeyBloom valkey_bloom = 3;
+}
+
+message ValkeySearch {
+  // Enable valkey-search module
+  bool enabled = 1;
+
+  // Controls the amount of threads executing queries.
+  google.protobuf.Int64Value reader_threads = 2 [
+    (required) = false,
+    (value) = ">=0"
+  ];
+
+  // Controls the amount of threads processing index mutations.
+  google.protobuf.Int64Value writer_threads = 3 [
+    (required) = false,
+    (value) = ">=0"
+  ];
+
+  // Module version
+  string version = 4;
+}
+
+message ValkeyJson {
+  // Enable valkey-json module
+  bool enabled = 1;
+
+  // Module version
+  string version = 2;
+}
+
+message ValkeyBloom {
+  // Enable valkey-bloom module
+  bool enabled = 1;
+
+  // Module version
+  string version = 2;
+}
+
+// Utilization thresholds of a single metric used by shard autoscaling.
+message ShardAutoscalingThreshold {
+  // Threshold for downscaling, in percent. Must be lower than [up_threshold].
+  google.protobuf.Int64Value down_threshold = 1 [(value) = "0-100"];
+
+  // Threshold for upscaling
+  google.protobuf.Int64Value up_threshold = 2 [(value) = "0-100"];
+}
+
+message ShardAutoscalingSettings {
+  // Whether shard autoscaling is enabled for the cluster.
+  // When enabled, at least one of the thresholds must have a non-zero
+  // [ShardAutoscalingThreshold.up_threshold].
+  bool enabled = 1;
+
+  // Minimum number of shards the cluster can scale down to.
+  int64 min_shards = 2 [(value) = ">=1"];
+
+  // Maximum number of shards the cluster can scale up to.
+  // Must be greater than or equal to [min_shards] and must not exceed
+  // the maximum number of shards allowed for the cluster.
+  int64 max_shards = 3 [(value) = ">=1"];
+
+  // CPU utilization threshold.
+  ShardAutoscalingThreshold cpu_threshold = 4;
+
+  // Memory utilization threshold.
+  ShardAutoscalingThreshold memory_threshold = 5;
+
+  // Network utilization threshold.
+  ShardAutoscalingThreshold network_threshold = 6;
+}
+
+message MoniumLogs {
+  // Whether cluster logs are shipped to Monium. If not set, the installation default is used.
+  google.protobuf.BoolValue enabled = 1;
+
+  // Monium project to ship cluster logs to. If empty, the default project is used.
+  string project = 2 [
+    (length) = "<=64",
+    (pattern) = "[a-zA-Z0-9_.-]*"
+  ];
+}
