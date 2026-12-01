@@ -216,7 +216,6 @@
     "mdb-postgresql": "mdb.api.cloud.yandex.net",
     "mdb-redis": "mdb.api.cloud.yandex.net",
     "mdb-spqr": "mdb.api.cloud.yandex.net",
-    "mdbproxy": "mdbproxy.api.cloud.yandex.net",
     "monitoring": "monitoring.api.cloud.yandex.net",
     "operation": "operation.api.cloud.yandex.net",
     "organization-manager": "organization-manager.api.cloud.yandex.net",
