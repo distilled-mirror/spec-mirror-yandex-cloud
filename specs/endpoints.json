@@ -34,6 +34,7 @@
     "yandex.cloud.certificatemanager.v1.privateca.PrivateCaService": "certificate-manager-private-ca",
     "yandex.cloud.certificatemanager.v1.privateca.TemplateService": "certificate-manager-private-ca",
     "yandex.cloud.cic.v1": "cic",
+    "yandex.cloud.cloudapps.marketplace.v1alpha": "cloudapps",
     "yandex.cloud.cloudapps.workload.v1": "cloudapps",
     "yandex.cloud.cloudregistry.v1": "cloud-registry",
     "yandex.cloud.cloudrouter.v1": "cloudrouter",
