@@ -106,7 +106,7 @@
     "yandex.cloud.serverless.containers.v1": "serverless-containers",
     "yandex.cloud.serverless.eventrouter.v1": "serverless-eventrouter",
     "yandex.cloud.serverless.functions.v1": "serverless-functions",
-    "yandex.cloud.serverless.mcpgateway.v1": "mcp-gateway",
+    "yandex.cloud.serverless.mcpgateway.v1": "serverless-mcp-gateway",
     "yandex.cloud.serverless.mdbproxy.v1": "mdbproxy",
     "yandex.cloud.serverless.triggers.v1": "serverless-triggers",
     "yandex.cloud.serverless.triggers.v2": "serverless-triggers",
